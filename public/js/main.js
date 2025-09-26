@@ -822,4 +822,131 @@ function showFAQ() {
     }
 }
 
+// ========== FUNCIONES DEL CARRITO ==========
+
+function toggleCart() {
+    const cartSidebar = document.getElementById('cartSidebar');
+    if (cartSidebar) {
+        cartSidebar.classList.toggle('active');
+        updateCartView();
+    }
+}
+
+function closeCart() {
+    const cartSidebar = document.getElementById('cartSidebar');
+    if (cartSidebar) {
+        cartSidebar.classList.remove('active');
+    }
+}
+
+function updateCartView() {
+    const cartItems = document.getElementById('cartItemsContainer');
+    const cartTotal = document.getElementById('cartTotalPrice');
+
+    if (!cartItems || !cartTotal) return;
+
+    if (cart.length === 0) {
+        cartItems.innerHTML = '<p class="empty-cart">Tu carrito está vacío</p>';
+        cartTotal.textContent = '$0';
+        return;
+    }
+
+    let total = 0;
+    let itemsHTML = '';
+
+    cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+
+        itemsHTML += `
+            <div class="cart-item">
+                <div class="cart-item-image">${item.image}</div>
+                <div class="cart-item-info">
+                    <h4>${item.name}</h4>
+                    <div class="cart-item-price">${currentCurrency === 'COP' ? '$' : 'USD $'}${convertPrice(item.price)} c/u</div>
+                    <div class="cart-item-quantity">
+                        <button class="quantity-btn" onclick="decreaseQuantity(${item.id})">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="quantity-btn" onclick="increaseQuantity(${item.id})">+</button>
+                        <button class="remove-btn" onclick="removeFromCart(${item.id})">🗑️</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    cartItems.innerHTML = itemsHTML;
+    cartTotal.textContent = `${currentCurrency === 'COP' ? '$' : 'USD $'}${convertPrice(total)}`;
+}
+
+// ========== NUEVAS FUNCIONALIDADES DEL CARRITO ==========
+
+function proceedToPayment() {
+    if (cart.length === 0) {
+        showNotification('Tu carrito está vacío');
+        return;
+    }
+
+    // Crear mensaje para WhatsApp
+    let message = "¡Hola! Quiero comprar los siguientes productos en GameTech Pro:%0A%0A";
+
+    cart.forEach(item => {
+        message += `✅ ${item.name}%0A`;
+        message += `   Cantidad: ${item.quantity}%0A`;
+        message += `   Precio: ${currentCurrency === 'COP' ? '$' : 'USD $'}${convertPrice(item.price)} c/u%0A%0A`;
+    });
+
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    message += `*TOTAL: ${currentCurrency === 'COP' ? '$' : 'USD $'}${convertPrice(total)}*%0A%0A`;
+    message += "¡Gracias! 🎮";
+
+    // Abrir WhatsApp con el número 3023047122
+    window.open(`https://wa.me/573023047122?text=${message}`, '_blank');
+    closeCart();
+}
+
+function clearCart() {
+    if (cart.length === 0) {
+        showNotification('El carrito ya está vacío');
+        return;
+    }
+
+    if (confirm('¿Estás seguro de que quieres vaciar el carrito?')) {
+        cart = [];
+        updateCartUI();
+        updateCartView();
+        showNotification('Carrito vaciado');
+    }
+}
+
+function increaseQuantity(productId) {
+    const item = cart.find(item => item.id === productId);
+    if (item) {
+        item.quantity += 1;
+        updateCartUI();
+        updateCartView();
+    }
+}
+
+function decreaseQuantity(productId) {
+    const item = cart.find(item => item.id === productId);
+    if (item) {
+        if (item.quantity > 1) {
+            item.quantity -= 1;
+        } else {
+            removeFromCart(productId);
+            return;
+        }
+        updateCartUI();
+        updateCartView();
+    }
+}
+
+function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    updateCartUI();
+    updateCartView();
+    showNotification('Producto removido del carrito');
+}
+
 console.log('🎮 GameTech Pro JavaScript cargado correctamente');
