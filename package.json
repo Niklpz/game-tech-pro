@@ -1,0 +1,17 @@
+{
+  "name": "game-tech-pro",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "E-commerce especializado en productos gaming",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.3.1",
+    "astro": "^5.14.1",
+    "typescript": "^5.0.0"
+  }
+}

@@ -1,0 +1,168 @@
+---
+// Header simplificado y funcional
+---
+
+<header class="header">
+    <div class="nav-container">
+        <nav class="nav-main">
+            <a href="/" class="logo">GameTech Pro</a>
+
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Buscar productos gaming..." id="searchInput">
+                <button class="search-btn" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <div class="nav-actions">
+                <select class="currency-selector" id="currencySelector">
+                    <option value="COP">COP $</option>
+                    <option value="USD">USD $</option>
+                </select>
+
+                <div class="cart-icon" id="cartIcon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cartCount">0</span>
+                </div>
+            </div>
+        </nav>
+
+        <nav class="nav-secondary">
+            <ul class="nav-menu">
+                <li><a href="#computadoras">Computadoras</a></li>
+                <li><a href="#perifericos">Periféricos</a></li>
+                <li><a href="#componentes">Componentes</a></li>
+                <li><a href="#monitores">Monitores</a></li>
+                <li><a href="#contacto">Soporte</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<style>
+    .header {
+        background: rgba(26, 26, 26, 0.95);
+        backdrop-filter: blur(10px);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        border-bottom: 2px solid #00ffff;
+    }
+
+    .nav-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .nav-main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 0;
+    }
+
+    .logo {
+        font-family: 'Orbitron', monospace;
+        font-size: 28px;
+        font-weight: 900;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    .search-bar {
+        flex: 1;
+        max-width: 600px;
+        margin: 0 40px;
+        position: relative;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 12px 50px 12px 20px;
+        background: #333;
+        border: 2px solid #555;
+        border-radius: 25px;
+        color: #ffffff;
+        font-family: inherit;
+    }
+
+    .search-btn {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #00ffff;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .currency-selector {
+        background: #333;
+        border: 2px solid #00ff00;
+        color: #ffffff;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .cart-icon {
+        position: relative;
+        color: #ff0000;
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: #ff0000;
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .nav-secondary {
+        background: #333;
+        padding: 10px 0;
+    }
+
+    .nav-menu {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .nav-menu a {
+        color: #cccccc;
+        text-decoration: none;
+        padding: 10px 15px;
+        transition: color 0.3s ease;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 600;
+    }
+
+    .nav-menu a:hover {
+        color: #ffffff;
+    }
+</style>
