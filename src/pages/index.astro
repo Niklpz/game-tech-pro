@@ -224,35 +224,348 @@ import Footer from '../components/Footer.astro';
     <div id="notification" class="notification"></div>
 
     <script is:inline src="/js/main.js"></script>
-    <!-- Sidebar del Carrito -->
+<!-- ==== CARRITO DE COMPRAS ==== -->
 <div id="cartSidebar" class="cart-sidebar">
     <div class="cart-header">
-        <h3>🛒 Tu Carrito</h3>
-        <button id="closeCartBtn" class="close-cart">&times;</button>
+        <h3>🛒 Carrito de Compras</h3>
+        <button class="close-cart" onclick="closeCart()">&times;</button>
     </div>
-    <div class="cart-items" id="cartItems">
-        <!-- Los productos del carrito aparecerán aquí -->
+    <div class="cart-items" id="cartItemsContainer">
+        <p class="empty-cart">Tu carrito está vacío</p>
     </div>
     <div class="cart-footer">
         <div class="cart-total">
-            <strong>Total: <span id="cartTotal">$0</span></strong>
+            <strong>Total: <span id="cartTotalPrice">$0</span></strong>
         </div>
-        <button class="btn btn-primary checkout-btn">Finalizar Compra</button>
-    </div>
-</div>
-
-<!-- Modal de Detalles de Producto -->
-<div id="productModal" class="modal-overlay">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeProductModal()">&times;</button>
-        <div id="productModalContent">
-            <!-- Contenido del producto aparecerá aquí -->
+        <div class="cart-actions">
+            <button class="btn btn-payment" onclick="proceedToPayment()">PROCEDER AL PAGO</button>
+            <button class="btn btn-clear" onclick="clearCart()">VACIAR CARRITO</button>
         </div>
     </div>
 </div>
 
-<!-- Notificación -->
-<div id="notification" class="notification"></div>
+<style>
+    /* Estilos del Carrito */
+    .cart-sidebar {
+        position: fixed;
+        top: 0;
+        right: -400px;
+        width: 400px;
+        height: 100vh;
+        background: var(--secondary-dark);
+        box-shadow: -2px 0 10px rgba(0,0,0,0.5);
+        transition: right 0.3s ease;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        border-left: 2px solid var(--rgb-cyan);
+    }
+
+    .cart-sidebar.active {
+        right: 0;
+    }
+
+    .cart-header {
+        padding: 1rem;
+        border-bottom: 1px solid var(--accent-dark);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--accent-dark);
+    }
+
+    .cart-header h3 {
+        margin: 0;
+        color: var(--rgb-cyan);
+        font-family: 'Orbitron', monospace;
+    }
+
+    .close-cart {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+    }
+
+    .close-cart:hover {
+        color: var(--text-primary);
+    }
+
+    .cart-items {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem;
+    }
+
+    .cart-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: var(--accent-dark);
+        border-radius: 8px;
+        border: 1px solid #333;
+    }
+
+    .cart-item-image {
+        font-size: 2rem;
+        margin-right: 1rem;
+        min-width: 50px;
+    }
+
+    .cart-item-info {
+        flex: 1;
+    }
+
+    .cart-item-info h4 {
+        margin: 0 0 0.5rem 0;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+    }
+
+    .cart-item-price {
+        color: var(--rgb-green);
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .cart-item-quantity {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .quantity-btn {
+        background: var(--rgb-cyan);
+        border: none;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        cursor: pointer;
+        color: var(--primary-dark);
+        font-weight: bold;
+    }
+
+    .remove-btn {
+        background: var(--rgb-red);
+        border: none;
+        padding: 0.3rem 0.6rem;
+        border-radius: 4px;
+        cursor: pointer;
+        color: white;
+        font-size: 0.8rem;
+        margin-left: auto;
+    }
+
+    .cart-footer {
+        padding: 1rem;
+        border-top: 1px solid var(--accent-dark);
+        background: var(--accent-dark);
+    }
+
+    .cart-total {
+        text-align: center;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+        color: var(--text-primary);
+    }
+
+    .cart-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .btn-payment {
+        background: var(--rgb-green);
+        color: var(--primary-dark);
+        padding: 1rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1rem;
+    }
+
+    .btn-payment:hover {
+        background: #00cc00;
+    }
+
+    .btn-clear {
+        background: var(--rgb-red);
+        color: white;
+        padding: 0.7rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .btn-clear:hover {
+        background: #cc0000;
+    }
+
+    .empty-cart {
+        text-align: center;
+        color: var(--text-secondary);
+        font-style: italic;
+        padding: 2rem;
+    }
+
+    /* Overlay para el carrito */
+    .cart-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        z-index: 999;
+    }
+
+    .cart-overlay.active {
+        display: block;
+    }
+</style>
+
+<script>
+    // ==== FUNCIONES DEL CARRITO ====
+    function toggleCart() {
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartOverlay = document.createElement('div');
+        cartOverlay.className = 'cart-overlay active';
+        cartOverlay.id = 'cartOverlay';
+
+        if (cartSidebar.classList.contains('active')) {
+            cartSidebar.classList.remove('active');
+            const existingOverlay = document.getElementById('cartOverlay');
+            if (existingOverlay) existingOverlay.remove();
+        } else {
+            cartSidebar.classList.add('active');
+            document.body.appendChild(cartOverlay);
+            updateCartView();
+
+            // Cerrar carrito al hacer click en el overlay
+            cartOverlay.addEventListener('click', closeCart);
+        }
+    }
+
+    function closeCart() {
+        const cartSidebar = document.getElementById('cartSidebar');
+        const overlay = document.getElementById('cartOverlay');
+        if (cartSidebar) cartSidebar.classList.remove('active');
+        if (overlay) overlay.remove();
+    }
+
+    function updateCartView() {
+        const cartItems = document.getElementById('cartItemsContainer');
+        const cartTotal = document.getElementById('cartTotalPrice');
+
+        if (cart.length === 0) {
+            cartItems.innerHTML = '<p class="empty-cart">Tu carrito está vacío</p>';
+            cartTotal.textContent = '$0';
+            return;
+        }
+
+        let total = 0;
+        let itemsHTML = '';
+
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+
+            itemsHTML += `
+                <div class="cart-item">
+                    <div class="cart-item-image">${item.image}</div>
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <div class="cart-item-price">${currentCurrency === 'COP' ? '$' : 'USD $'}${convertPrice(item.price)} c/u</div>
+                        <div class="cart-item-quantity">
+                            <button class="quantity-btn" onclick="decreaseQuantity(${item.id})">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-btn" onclick="increaseQuantity(${item.id})">+</button>
+                            <button class="remove-btn" onclick="removeFromCart(${item.id})">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        cartItems.innerHTML = itemsHTML;
+        cartTotal.textContent = `${currentCurrency === 'COP' ? '$' : 'USD $'}${convertPrice(total)}`;
+    }
+
+    function proceedToPayment() {
+        if (cart.length === 0) {
+            showNotification('Tu carrito está vacío');
+            return;
+        }
+
+        // Crear mensaje para WhatsApp
+        let message = "¡Hola! Quiero comprar los siguientes productos en GameTech Pro:%0A%0A";
+
+        cart.forEach(item => {
+            message += `✅ ${item.name}%0A`;
+            message += `   Cantidad: ${item.quantity}%0A`;
+            message += `   Precio: ${currentCurrency === 'COP' ? '$' : 'USD $'}${convertPrice(item.price)} c/u%0A%0A`;
+        });
+
+        const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        message += `*TOTAL: ${currentCurrency === 'COP' ? '$' : 'USD $'}${convertPrice(total)}*%0A%0A`;
+        message += "¡Gracias! 🎮";
+
+        // Abrir WhatsApp
+        window.open(`https://wa.me/573023047122?text=${message}`, '_blank');
+        closeCart();
+    }
+
+    function clearCart() {
+        if (cart.length === 0) {
+            showNotification('El carrito ya está vacío');
+            return;
+        }
+
+        if (confirm('¿Estás seguro de que quieres vaciar el carrito?')) {
+            cart = [];
+            updateCartUI();
+            updateCartView();
+            showNotification('Carrito vaciado');
+        }
+    }
+
+    function increaseQuantity(productId) {
+        const item = cart.find(item => item.id === productId);
+        if (item) {
+            item.quantity += 1;
+            updateCartUI();
+            updateCartView();
+        }
+    }
+
+    function decreaseQuantity(productId) {
+        const item = cart.find(item => item.id === productId);
+        if (item) {
+            if (item.quantity > 1) {
+                item.quantity -= 1;
+            } else {
+                removeFromCart(productId);
+                return;
+            }
+            updateCartUI();
+            updateCartView();
+        }
+    }
+
+    function removeFromCart(productId) {
+        cart = cart.filter(item => item.id !== productId);
+        updateCartUI();
+        updateCartView();
+        showNotification('Producto removido del carrito');
+    }
+</script>
 </body>
 </html>
 
